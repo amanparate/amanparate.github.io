@@ -55,11 +55,11 @@
 <a class="skip-link" href="#main">Skip to content</a>
 
 <!-- ============ WHO'S WATCHING? ============ -->
-<div class="profiles" id="profiles" role="dialog" aria-modal="true" aria-labelledby="profilesTitle">
+<div class="profiles" id="profiles" hidden role="dialog" aria-modal="true" aria-labelledby="profilesTitle">
   <div class="profiles-inner">
     <p class="profiles-brand"><span class="brand-mark">AP</span></p>
     <h1 id="profilesTitle">Who's watching?</h1>
-    <p class="profiles-sub">Pick a profile — the episodes reorder to lead with what you care about.</p>
+    <p class="profiles-sub">Pick a view to reorder the case files and highlights. The same portfolio stays available in every view.</p>
     <ul class="profile-list">
       <li>
         <button class="profile" type="button" data-profile="recruiter">
@@ -107,9 +107,9 @@
   </nav>
   <div class="topbar-right">
     <a class="btn btn-accent btn-sm" href="assets/Aman_Parate_Resume.pdf" download data-toast="Resume downloaded. Thanks for watching.">Resume</a>
-    <button class="profile-chip" id="switchProfile" type="button" title="Switch profile">
+    <button class="profile-chip" id="switchProfile" type="button" hidden title="Change portfolio view" aria-label="Change portfolio view" aria-haspopup="dialog" aria-controls="profiles">
       <span class="profile-avatar av-grey" id="chipAvatar" aria-hidden="true"></span>
-      <span id="chipName">Profile</span>
+      <span id="chipName">Choose view</span>
     </button>
     <button class="hamburger" id="navToggle" type="button" aria-label="Toggle navigation" aria-expanded="false"><span></span><span></span><span></span></button>
   </div>
@@ -123,19 +123,24 @@
     <div class="hero-bg" aria-hidden="true"></div>
     <div class="hero-inner">
       <div class="hero-text">
-        <p class="ep-label reveal"><span class="tag-accent">13× Salesforce Certified</span><span class="sep">·</span>Triple Star Ranger<span class="sep">·</span>4.8+ years</p>
-        <h1 class="show-title reveal">Aman <span class="accent">Parate</span></h1>
-        <p class="show-sub reveal">Senior Salesforce Developer</p>
-        <ul class="genres reveal" aria-label="Focus areas"><li>Apex</li><li>LWC</li><li>Experience Cloud</li><li>Integrations</li><li>Agentforce</li></ul>
-        <p class="hero-desc reveal">I design and own Salesforce systems end to end — from Experience Cloud portals to the billing, logistics and LMS integrations behind them.</p>
-        <div class="hero-actions reveal">
-          <a class="btn btn-play" id="heroPrimary" href="#cases"><span class="ico">▶</span> View Case Files</a>
-          <a class="btn btn-info" href="#contact"><span class="ico">ⓘ</span> Contact Me</a>
+        <p class="ep-label"><span class="tag-accent">13× Salesforce Certified</span><span class="sep">·</span>Triple Star Ranger<span class="sep">·</span>4.8+ years</p>
+        <h1 class="show-title">Aman <span class="accent">Parate</span></h1>
+        <p class="show-sub">Senior Salesforce Developer</p>
+        <ul class="genres" aria-label="Focus areas"><li>Apex</li><li>LWC</li><li>Experience Cloud</li><li>Integrations</li><li>Agentforce</li></ul>
+        <p class="hero-desc">I design and own Salesforce systems end to end — from Experience Cloud portals to the billing, logistics and LMS integrations behind them.</p>
+        <div class="hero-actions">
+          <a class="btn btn-play" href="assets/Aman_Parate_Resume.pdf" download aria-label="Download Resume (PDF)">Download Resume</a>
+          <a class="btn btn-info" id="heroPrimary" href="#cases"><span class="ico" aria-hidden="true">▶</span> View Case Files</a>
         </div>
-        <p class="hero-meta reveal">4.8+ years on the platform · 13 certifications · 2,000+ Apex Doctor downloads · Pune, India · open to relocation (sponsorship needed)</p>
+        <ul class="hero-proof" aria-label="Selected outcomes">
+          <li><a href="#cs-billing"><strong>~$3M</strong><span>automated billing</span></a></li>
+          <li><a href="#cs-onboarding"><strong>20–30+</strong><span>daily self-registrations</span></a></li>
+          <li><a href="#feature"><strong>2,000+</strong><span>Apex Doctor downloads</span></a></li>
+        </ul>
+        <p class="hero-meta">Pune, India · Open to relocation · Visa sponsorship needed</p>
       </div>
 
-      <figure class="poster reveal">
+      <figure class="poster">
         <div class="poster-frame avatar">
           <img src="assets/aman.jpg" alt="Aman Parate" onerror="this.remove()" />
           <span class="avatar-initials">AP</span>
@@ -153,15 +158,15 @@
       <div class="row-nav"><button type="button" data-dir="-1" aria-label="Scroll left">‹</button><button type="button" data-dir="1" aria-label="Scroll right">›</button></div>
     </div>
     <div class="row-scroller" id="rowScroller">
-      <a class="ep-card" href="#cases" data-tab="tab-billing">
+      <a class="ep-card" href="#cs-billing">
         <div class="ep-art art-billing"><span class="ep-big">$3M</span><span class="ep-small">billed last quarter</span></div>
         <div class="ep-body"><span class="ep-meta">Case File 01</span><h3>Usage-based billing on Chargent</h3><p>Monthly usage → invoice → auto-charge. −90% manual finance effort.</p><span class="ep-progress" style="--p:100%"></span></div>
       </a>
-      <a class="ep-card" href="#cases" data-tab="tab-onboarding">
+      <a class="ep-card" href="#cs-onboarding">
         <div class="ep-art art-portal"><span class="ep-big">20–30+</span><span class="ep-small">self-registrations / day</span></div>
         <div class="ep-body"><span class="ep-meta">Case File 02</span><h3>Experience Cloud onboarding &amp; SSO</h3><p>Self-registration, domain verification, LWC case dashboard, SAML into LearnUpon.</p><span class="ep-progress" style="--p:100%"></span></div>
       </a>
-      <a class="ep-card" href="#cases" data-tab="tab-edi">
+      <a class="ep-card" href="#cs-edi">
         <div class="ep-art art-edi"><span class="ep-big">EDI</span><span class="ep-small">3PL · partner systems</span></div>
         <div class="ep-body"><span class="ep-meta">Case File 03</span><h3>EDI across 3PL &amp; partner systems</h3><p>Orders, shipments and fulfilment documents — no more re-keying.</p><span class="ep-progress" style="--p:70%"></span></div>
       </a>
@@ -443,7 +448,7 @@
       </div>
 
       <!-- Case 1: Billing -->
-      <div class="tab-panel is-active" id="cs-billing" role="tabpanel" aria-labelledby="tab-billing">
+      <div class="tab-panel is-active" id="cs-billing" tabindex="-1" role="tabpanel" aria-labelledby="tab-billing">
         <div class="cs">
           <div class="cs-text">
             <h3 class="cs-title">Usage-based US billing on Chargent &amp; finance sync</h3>
@@ -493,7 +498,7 @@
       </div>
 
       <!-- Case 2: Onboarding & SSO -->
-      <div class="tab-panel" id="cs-onboarding" role="tabpanel" aria-labelledby="tab-onboarding" hidden>
+      <div class="tab-panel" id="cs-onboarding" tabindex="-1" role="tabpanel" aria-labelledby="tab-onboarding" hidden>
         <div class="cs">
           <div class="cs-text">
             <h3 class="cs-title">Experience Cloud onboarding, Case dashboard &amp; SSO</h3>
@@ -539,7 +544,7 @@
       </div>
 
       <!-- Case 3: EDI -->
-      <div class="tab-panel" id="cs-edi" role="tabpanel" aria-labelledby="tab-edi" hidden>
+      <div class="tab-panel" id="cs-edi" tabindex="-1" role="tabpanel" aria-labelledby="tab-edi" hidden>
         <div class="cs">
           <div class="cs-text">
             <h3 class="cs-title">EDI integrations across 3PL &amp; partner systems</h3>

@@ -75,8 +75,8 @@ GitHub Pages redeploys automatically within a minute. Hard-refresh the browser
 
 ### Notes
 
-- The chosen profile is remembered in the visitor's browser (`localStorage`), so the picker
-  shows only on the first visit; Esc or clicking outside falls through to "Just browsing"; the chip in the top bar reopens it.
+- The portfolio opens directly, with a résumé link and three outcomes in the hero. The optional view picker opens from the top bar; a chosen view is remembered in `localStorage`. Esc or the backdrop closes the picker without changing the view.
+- Share `#cs-billing`, `#cs-onboarding`, or `#cs-edi` to open an individual case study. `#cases` still opens the case-study section.
 - The "Live from GitHub" tiles call the public GitHub API from the visitor's browser (60 requests/hour
   per IP, no token). If it's rate-limited the tiles show "—" and a note; nothing breaks. When the last
   commit is older than 60 days that tile quietly becomes "Available on: VS Code · Open VSX".
