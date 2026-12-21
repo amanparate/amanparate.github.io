@@ -30,11 +30,11 @@
   }, { capture: true }));
 
   /* ---------- Who's watching? profiles ---------- */
-  const DEFAULT_ORDER = ["hero", "streaming", "story", "skills", "how", "cases", "seasons", "feature", "awards", "reviews", "contact"];
+  const DEFAULT_ORDER = ["hero", "streaming", "cases", "feature", "story", "skills", "how", "seasons", "awards", "reviews", "contact"];
   const PROFILES = {
     recruiter: { name: "Recruiter", av: "av-accent", note: "Resume · 2 pages · PDF", rowTitle: "Top Picks for Recruiters",
-      cta: { text: "Download Resume", href: "assets/Aman_Parate_Resume.pdf", download: true },
-      order: ["hero", "streaming", "awards", "reviews", "seasons", "story", "cases", "how", "skills", "feature", "contact"] },
+      cta: { text: "View Case Files", href: "#cases" },
+      order: ["hero", "streaming", "cases", "seasons", "feature", "awards", "reviews", "story", "how", "skills", "contact"] },
     manager: { name: "Hiring Manager", av: "av-violet", note: "3 case files · architecture included", rowTitle: "Top Picks for Hiring Managers",
       cta: { text: "View Case Files", href: "#cases" },
       order: ["hero", "streaming", "cases", "how", "reviews", "seasons", "story", "skills", "feature", "awards", "contact"] },
@@ -42,7 +42,7 @@
       cta: { text: "Apex Doctor on GitHub", href: "https://github.com/amanparate/apex-doctor", external: true },
       order: ["hero", "streaming", "feature", "skills", "cases", "how", "story", "seasons", "awards", "reviews", "contact"] },
     guest: { name: "Just browsing", av: "av-grey", note: "13× Certified · Triple Star Ranger", rowTitle: "Start Here",
-      cta: { text: "Read My Story", href: "#story" }, order: DEFAULT_ORDER },
+      cta: { text: "View Case Files", href: "#cases" }, order: DEFAULT_ORDER },
   };
   const PROFILE_KEY = "portfolio-profile";
   // Optional: a Calendly / Google Calendar appointment link. The "Book a call" button appears when this is set.
@@ -54,8 +54,12 @@
     const p = PROFILES[key] || PROFILES.guest;
     document.body.dataset.profile = key;
     // order episodes
-    p.order.forEach((id, i) => { const el = $(`[data-ep="${id}"]`); if (el) el.style.order = String(i); });
-    const footer = $(".site-footer"); if (footer) footer.style.order = "99";
+    const main = $("#main");
+    const footer = $(".site-footer", main || document);
+    if (main && footer) p.order.forEach((id) => {
+      const episode = $(`[data-ep="${id}"]`, main);
+      if (episode) main.insertBefore(episode, footer);
+    });
     // hero CTA + match + row title
     const cta = $("#heroPrimary");
     if (cta) {
@@ -73,23 +77,59 @@
       const src = $(`.profile[data-profile="${key}"] .profile-avatar svg`);
       chipAv.innerHTML = src ? src.outerHTML : "";
     }
-    if (chipName) chipName.textContent = p.name;
+    if (chipName) chipName.textContent = key === "guest" ? "Choose view" : p.name;
   }
-  function showOverlay() { if (!overlay) return; overlay.hidden = false; overlay.classList.remove("is-leaving"); document.body.classList.add("locked"); $(".profile", overlay)?.focus(); }
-  function hideOverlay() { if (!overlay) return; overlay.classList.add("is-leaving"); document.body.classList.remove("locked"); setTimeout(() => { overlay.hidden = true; }, 450); }
-
-  $$(".profile", overlay || document).forEach((btn) => btn.addEventListener("click", () => {
-    const key = btn.dataset.profile; store.set(PROFILE_KEY, key); applyProfile(key); hideOverlay();
-    window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+  const profileToggle = $("#switchProfile");
+  const pageRegions = [$("#main"), $("#topbar"), $(".skip-link")].filter(Boolean);
+  let returnFocus = null;
+  function showOverlay() {
+    if (!overlay || !overlay.hidden) return;
+    returnFocus = document.activeElement;
+    overlay.hidden = false;
+    document.body.classList.add("locked");
+    const selected = $(".profile[data-profile][data-selected]", overlay);
+    (selected || $(".profile", overlay))?.focus();
+    pageRegions.forEach((region) => { region.inert = true; });
+  }
+  function hideOverlay() {
+    if (!overlay || overlay.hidden) return;
+    pageRegions.forEach((region) => { region.inert = false; });
+    overlay.hidden = true;
+    document.body.classList.remove("locked");
+    returnFocus?.focus({ preventScroll: true });
+  }
+  const setSelectedProfile = (key) => {
+    $$(".profile[data-profile]", overlay || document).forEach((btn) => {
+      btn.toggleAttribute("data-selected", btn.dataset.profile === key);
+    });
+  };
+  $$(".profile[data-profile]", overlay || document).forEach((btn) => btn.addEventListener("click", () => {
+    const key = btn.dataset.profile;
+    store.set(PROFILE_KEY, key);
+    applyProfile(key);
+    setSelectedProfile(key);
+    hideOverlay();
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    window.scrollTo({ top: 0, behavior: "instant" });
   }));
-  $("#switchProfile")?.addEventListener("click", showOverlay);
-  const dismissOverlay = () => { if (!overlay || overlay.hidden) return; if (!store.get(PROFILE_KEY)) { store.set(PROFILE_KEY, "guest"); applyProfile("guest"); } hideOverlay(); };
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") dismissOverlay(); });
-  overlay?.addEventListener("click", (e) => { if (e.target === overlay) dismissOverlay(); });
+  if (profileToggle && overlay) {
+    profileToggle.hidden = false;
+    profileToggle.addEventListener("click", showOverlay);
+  }
+  overlay?.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { e.preventDefault(); hideOverlay(); }
+    if (e.key !== "Tab") return;
+    const choices = $$(".profile[data-profile]", overlay);
+    const first = choices[0], last = choices.at(-1);
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
+    if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
+  });
+  overlay?.addEventListener("click", (e) => { if (e.target === overlay) hideOverlay(); });
 
   const saved = store.get(PROFILE_KEY);
-  if (saved && PROFILES[saved]) { applyProfile(saved); if (overlay) overlay.hidden = true; }
-  else { applyProfile("guest"); showOverlay(); }
+  const initialProfile = Object.hasOwn(PROFILES, saved) ? saved : "guest";
+  applyProfile(initialProfile);
+  setSelectedProfile(initialProfile);
 
   /* ---------- top bar ---------- */
   const topbar = $("#topbar");
@@ -116,7 +156,8 @@
 
   /* ---------- reveal on scroll ---------- */
   const reveals = $$(".reveal");
-  if ("IntersectionObserver" in window) {
+  if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.documentElement.classList.add("reveal-ready");
     const ro = new IntersectionObserver((entries, obs) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in-view"); obs.unobserve(e.target); } }), { threshold: 0.08 });
     reveals.forEach((el) => ro.observe(el));
   } else reveals.forEach((el) => el.classList.add("in-view"));
@@ -126,9 +167,6 @@
   $$(".row-nav button").forEach((b) => b.addEventListener("click", () => {
     const card = $(".ep-card", scroller); const step = card ? card.getBoundingClientRect().width + 14 : 300;
     scroller?.scrollBy({ left: Number(b.dataset.dir) * step * 2, behavior: "smooth" });
-  }));
-  $$(".ep-card[data-tab]").forEach((card) => card.addEventListener("click", () => {
-    const tab = document.getElementById(card.dataset.tab); if (tab) setTimeout(() => tab.click(), 50);
   }));
 
   /* ---------- case-study tabs ---------- */
@@ -144,6 +182,29 @@
       t.addEventListener("keydown", (e) => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); const n = (i + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length; activate(n); tabs[n].focus(); } });
     });
   });
+
+  // Direct links open the corresponding panel before moving the viewport.
+  const caseLinks = new Map([
+    ["#cs-billing", "tab-billing"], ["#cs-onboarding", "tab-onboarding"], ["#cs-edi", "tab-edi"],
+  ]);
+  function openCaseFromHash(shouldFocus = false) {
+    const tabId = caseLinks.get(location.hash);
+    if (!tabId) return;
+    document.getElementById(tabId)?.click();
+    const panel = document.getElementById(location.hash.slice(1));
+    panel?.scrollIntoView({ block: "start", behavior: "instant" });
+    if (shouldFocus) panel?.focus({ preventScroll: true });
+  }
+  $$('a[href^="#cs-"]').forEach((link) => link.addEventListener("click", (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const hash = link.getAttribute("href");
+    if (!caseLinks.has(hash)) return;
+    e.preventDefault();
+    if (location.hash !== hash) history.pushState(null, "", hash);
+    openCaseFromHash(true);
+  }));
+  window.addEventListener("hashchange", () => openCaseFromHash());
+  if (caseLinks.has(location.hash)) requestAnimationFrame(() => openCaseFromHash());
 
   /* ---------- 3D skills carousel ---------- */
   const stage = $("#carouselStage");
